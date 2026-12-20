@@ -1,6 +1,8 @@
 # Upstream and local adaptation
 
-Current maintained version: **0.1.9**. Current host/peer scope is documented in [compatibility](COMPATIBILITY.md); the adaptation lineage below is historical.
+Current maintained version: **0.1.10**. Current host/peer scope is documented in [compatibility](COMPATIBILITY.md); the adaptation lineage below is historical.
+
+The 2026-12-20 **0.1.10** release is a documentation-only erratum superseding 0.1.9: it corrects the host description to Windows x64 DSH Desktop **0.3.0-rc.4** (package `@deepseek-ai/dsh-desktop@0.3.0-rc.4`) and removes an unofficial, unscoped host-identifier shorthand from shipped documentation. No code, dependency or compatibility change is included; `lib/` is byte-identical to 0.1.9. The 0.1.9 tag, Release and assets remain frozen as history and are marked superseded (the frozen 0.1.9 tgz still contains the old wording). The 0.1.9 adaptation itself — DSH rc.4 declarations and peers, removal of the legacy session-projection fallback, and the host source/API checks — remains recorded in [CHANGELOG](../CHANGELOG.md) and [compatibility](COMPATIBILITY.md).
 
 Upstream: https://github.com/H1a3x/dsh-prompt-inject
 

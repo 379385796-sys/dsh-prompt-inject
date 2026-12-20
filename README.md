@@ -4,13 +4,13 @@
 
 **Current Maintainer:** [379385796-sys](https://github.com/379385796-sys)
 
-[English](README.en.md) · [下载 v0.1.9](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) · [兼容记录](docs/COMPATIBILITY.md)
+[English](README.en.md) · [下载 v0.1.10](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.10) · [兼容记录](docs/COMPATIBILITY.md)
 
 管理命名 System Prompt 模板，为每种 Agent 模式直接选择跟随默认、不注入或指定模板，支持工作区覆盖、动态预设识别与自动保存。
 
 这是 [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject) 的维护适配版，保留原作者版权与 MIT 许可，**不是上游官方发行**。来源与修改见 [UPSTREAM](docs/UPSTREAM.md)。
 
-**0.1.9 更新：** 兼容 DSH 0.3.0-rc.4；更新宿主兼容声明与依赖范围，并移除旧会话投影兼容回退，直接使用宿主公开的预设服务。注入算法、模板选择与设置项均未改动。详见 [CHANGELOG](CHANGELOG.md)。
+**0.1.10 更新（文档勘误）：** 修正 0.1.9 文档中的宿主标识表述错误；经过验证的宿主应写作 Windows x64 的 DSH Desktop **0.3.0-rc.4**（package `@deepseek-ai/dsh-desktop@0.3.0-rc.4`）。本版仅改文档与版本号，无代码、依赖、兼容范围、设置或注入行为变更，`lib/` 与 0.1.9 字节一致；0.1.10 取代 0.1.9，后者的 Tag、Release 与资产保持冻结作为历史。0.1.9 的 DSH rc.4 兼容适配（更新声明与依赖范围、移除旧会话投影回退）详见 [CHANGELOG](CHANGELOG.md)。
 
 ## 模板如何生效
 
@@ -34,9 +34,9 @@
 
 ## 安装
 
-当前版本为 **0.1.9**。Node 要求 `^24.22.3 || >=26.13.1`，声明的 DSH 范围为精确版本 `0.3.0-rc.4`。当前目标为 Windows Desktop **0.3.0-rc.4**（buildIdentity `dsh-desktop@0.3.0-rc.4`）。0.2.x 旧宿主的声明已移除，其历史验收记录保留在本仓库但本轮未复测；其他平台未验证。
+当前版本为 **0.1.10**。Node 要求 `^24.22.3 || >=26.13.1`，声明的 DSH 范围为精确版本 `0.3.0-rc.4`。当前目标为 Windows x64 的 DSH Desktop **0.3.0-rc.4**（package `@deepseek-ai/dsh-desktop@0.3.0-rc.4`）。0.2.x 旧宿主的声明已移除，其历史验收记录保留在本仓库但本轮未复测；其他平台未验证。
 
-1. 从 [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) 下载 `dsh-prompt-inject-0.1.9.tgz` 与同名 `.sha256`。
+1. 从 [v0.1.10 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.10) 下载 `dsh-prompt-inject-0.1.10.tgz` 与同名 `.sha256`。
 2. 用 `Get-FileHash -Algorithm SHA256 -LiteralPath '<tgz完整路径>'` 核对校验值。
 3. 通过 DSH 插件管理器安装本地 tgz，或使用已配置的 CLI：
 
@@ -44,7 +44,7 @@
    dsh plugin --profile <你的Profile> add <tgz完整路径>
    ```
 
-4. 重启后核对包名 `dsh-prompt-inject`、配置入口 ID `prompt-inject`、版本 `0.1.9`。
+4. 重启后核对包名 `dsh-prompt-inject`、配置入口 ID `prompt-inject`、版本 `0.1.10`。
 
 模板管理依赖宿主的 settings、systemPrompt、客户端设置表单、Cordis、Schemastery 和 React 接口；精确 peer 范围见 [package.json](package.json)。不依赖另外三款 DSH 插件，不应为绕过版本检查而手改宿主依赖。
 
