@@ -29,8 +29,7 @@ test('Host reads live edited text on the next assembly and preserves the single 
 test('current preset exclusion precedes workspace selection and is local to each assembly',()=>{
   let enabled=true,ids=['roleplay','character-forge'],read
   const current=new Map(),ctx={effect:fn=>fn(),settings:{configure:()=>()=>{}},get:key=>{
-    if(key==='agentPresets')return undefined
-    assert.equal(key,'sessionProjections');return {stateOf:(session,key)=>{assert.equal(key,'agentPreset');return current.get(session)}}
+    assert.equal(key,'agentPresets');return {presetForSession:session=>current.get(session)}
   },systemPrompt:{variable:(_,fn)=>{read=fn},section:()=>{}}}
   host().apply(ctx,{templates:{get:()=>[{name:'g',text:'SYNTHETIC_GLOBAL'},{name:'w',text:'SYNTHETIC_WORK'}]},activeTemplate:{get:()=> 'g'},workspaceOverrides:{get:()=>({'D:/Synthetic':'w'})},excludeByPreset:{get:()=>enabled},excludedPresetIds:{get:()=>ids}})
   const a={header:{cwd:'D:/Synthetic',agentPreset:'standard'}},b={header:{}}
@@ -45,17 +44,26 @@ test('current preset exclusion precedes workspace selection and is local to each
   enabled=false;assert.equal(read({}),'SYNTHETIC_GLOBAL')
 })
 
-test('the owning preset service is preferred over the deprecated projection read',()=>{
+test('the owning preset service is used directly; missing service fails closed without legacy projection fallback',()=>{
   let read,projectionReads=0,serviceReads=0
   const session={header:{cwd:'D:/Synthetic'}}
   const ctx={effect:fn=>fn(),settings:{configure:()=>()=>{}},get:key=>{
     if(key==='agentPresets')return {presetForSession:s=>{assert.equal(s,session);serviceReads++;return 'roleplay'}}
-    assert.equal(key,'sessionProjections')
-    return {stateOf:()=>{projectionReads++;return 'standard'}}
+    if(key==='sessionProjections')return {stateOf:()=>{projectionReads++;return 'roleplay'}}
+    assert.fail('unexpected service '+key)
   },systemPrompt:{variable:(_,fn)=>{read=fn},section:()=>{}}}
   host().apply(ctx,{templates:{get:()=>[{name:'g',text:'SYNTHETIC_GLOBAL'}]},activeTemplate:{get:()=>'g'},workspaceOverrides:{get:()=>({})},presetSelectionVersion:{get:()=>1},presetSelections:{get:()=>({roleplay:{mode:'none'}}),},excludeByPreset:{get:()=>false},excludedPresetIds:{get:()=>[]}})
   assert.equal(read({agent:{session}}),'')
   assert.equal(serviceReads,1)
+  assert.equal(projectionReads,0)
+  let legacyRead
+  const legacyCtx={effect:fn=>fn(),settings:{configure:()=>()=>{}},get:key=>{
+    if(key==='agentPresets')return undefined
+    if(key==='sessionProjections')return {stateOf:()=>{projectionReads++;return 'roleplay'}}
+    assert.fail('unexpected service '+key)
+  },systemPrompt:{variable:(_,fn)=>{legacyRead=fn},section:()=>{}}}
+  host().apply(legacyCtx,{templates:{get:()=>[{name:'g',text:'SYNTHETIC_GLOBAL'}]},activeTemplate:{get:()=>'g'},workspaceOverrides:{get:()=>({})},presetSelectionVersion:{get:()=>1},presetSelections:{get:()=>({roleplay:{mode:'none'}}),},excludeByPreset:{get:()=>false},excludedPresetIds:{get:()=>[]}})
+  assert.throws(()=>legacyRead({agent:{session}}),/current Agent Preset unavailable/)
   assert.equal(projectionReads,0)
 })
 

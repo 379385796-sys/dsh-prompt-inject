@@ -1,6 +1,6 @@
 # Upstream and local adaptation
 
-Current maintained version: **0.1.4-rc.5**. Current host/peer scope is documented in [compatibility](COMPATIBILITY.md); the adaptation lineage below is historical.
+Current maintained version: **0.1.9**. Current host/peer scope is documented in [compatibility](COMPATIBILITY.md); the adaptation lineage below is historical.
 
 Upstream: https://github.com/H1a3x/dsh-prompt-inject
 

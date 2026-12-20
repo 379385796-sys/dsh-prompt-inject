@@ -1,3 +1,11 @@
+## 0.1.9 — 2026-12-20
+
+- Add DSH Desktop **0.3.0-rc.4** (`dsh-desktop@0.3.0-rc.4`) as the only declared host: `engines.dsh` is the exact `0.3.0-rc.4`. The previous 0.2.0-rc.2 … 0.2.2-rc.5 OR-list was removed because the rc.4 host rejects and rolls back a plugin whose `engines.dsh` does not satisfy the running version. `engines.node` follows the host (`^24.22.3 || >=26.13.1`). No future host is claimed.
+- Peer ranges aligned to the rc.4 runtime manifests: the three `@deepseek-ai/dsh-*` peers are `0.3.0-rc.4`, `@deepseek-ai/cordis` `^4.2.1`, `@deepseek-ai/schemastery` `^3.20.1`, `react` `^19.3.1`.
+- Minimal code change: removed the legacy `sessionProjections.stateOf` fallback; the host provider now resolves directly via `ctx.get('agentPresets')?.presetForSession(session)`. A missing service, a non-string/empty result or a thrown call still stops assembly with the "current Agent Preset unavailable" error; there is no compatibility layer for 0.2.x hosts. Injection order, the single section, template/workspace selection, revision fences and settings are unchanged.
+- Host APIs used by the plugin were re-checked in the rc.4 source: `SystemPrompt.section`/`variable`, `Settings.configure(presentation, owner = ctx.fiber)`, `agentPresets.presetForSession`, plus the client Slot/ConfigForms/locale/remote surfaces. Upstream tag `dsh-v0.3.0-rc.4` was confirmed at commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3` (published 2026-12-17T11:51:53Z).
+- Validation: `node --check` on all three entry files, generated browser-resolver sync check, and all 24 tests pass on Node v24.22.3 (the preset test now also asserts the removed fallback fails closed). Final tgz was installed into an isolated `DSH_HOME` with `dsh plugin --profile web add`; isolated web profile boot and plugin load were checked. Browser GUI interaction and live request capture were not performed; other platforms and 0.2.x hosts are not retested. Earlier 0.1.8/0.1.7 records below remain historical.
+
 ## 0.1.8 — 2026-11-19
 
 - Add DSH Desktop **0.2.2-rc.5** to the verified host range; every earlier declaration is retained.

@@ -4,13 +4,13 @@
 
 **Current Maintainer:** [379385796-sys](https://github.com/379385796-sys)
 
-[English](README.en.md) · [下载 v0.1.7](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.7) · [兼容记录](docs/COMPATIBILITY.md)
+[English](README.en.md) · [下载 v0.1.9](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) · [兼容记录](docs/COMPATIBILITY.md)
 
 管理命名 System Prompt 模板，为每种 Agent 模式直接选择跟随默认、不注入或指定模板，支持工作区覆盖、动态预设识别与自动保存。
 
 这是 [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject) 的维护适配版，保留原作者版权与 MIT 许可，**不是上游官方发行**。来源与修改见 [UPSTREAM](docs/UPSTREAM.md)。
 
-**0.1.7 更新：** 兼容 DSH 0.2.2-rc.3；注入算法、模板选择与设置项均未改动，只扩展声明的宿主范围。详见 [CHANGELOG](CHANGELOG.md)。
+**0.1.9 更新：** 兼容 DSH 0.3.0-rc.4；更新宿主兼容声明与依赖范围，并移除旧会话投影兼容回退，直接使用宿主公开的预设服务。注入算法、模板选择与设置项均未改动。详见 [CHANGELOG](CHANGELOG.md)。
 
 ## 模板如何生效
 
@@ -34,9 +34,9 @@
 
 ## 安装
 
-当前版本为 **0.1.7**。Node 要求 **24+**，声明的 DSH 范围为 `0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.3`。当前目标为 Windows Desktop **0.2.2-rc.3**；`0.2.0-rc.2` 与 `0.2.1-rc.2` 是保留声明，不是本轮新验证。其他平台未验证。
+当前版本为 **0.1.9**。Node 要求 `^24.22.3 || >=26.13.1`，声明的 DSH 范围为精确版本 `0.3.0-rc.4`。当前目标为 Windows Desktop **0.3.0-rc.4**（buildIdentity `dsh-desktop@0.3.0-rc.4`）。0.2.x 旧宿主的声明已移除，其历史验收记录保留在本仓库但本轮未复测；其他平台未验证。
 
-1. 从 [v0.1.7 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.7) 下载 `dsh-prompt-inject-0.1.7.tgz` 与同名 `.sha256`。
+1. 从 [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) 下载 `dsh-prompt-inject-0.1.9.tgz` 与同名 `.sha256`。
 2. 用 `Get-FileHash -Algorithm SHA256 -LiteralPath '<tgz完整路径>'` 核对校验值。
 3. 通过 DSH 插件管理器安装本地 tgz，或使用已配置的 CLI：
 
@@ -44,7 +44,7 @@
    dsh plugin --profile <你的Profile> add <tgz完整路径>
    ```
 
-4. 重启后核对包名 `dsh-prompt-inject`、配置入口 ID `prompt-inject`、版本 `0.1.7`。
+4. 重启后核对包名 `dsh-prompt-inject`、配置入口 ID `prompt-inject`、版本 `0.1.9`。
 
 模板管理依赖宿主的 settings、systemPrompt、客户端设置表单、Cordis、Schemastery 和 React 接口；精确 peer 范围见 [package.json](package.json)。不依赖另外三款 DSH 插件，不应为绕过版本检查而手改宿主依赖。
 
@@ -80,7 +80,7 @@ npm run check
 
 该命令执行语法检查与现有合成回归，不访问个人 Profile。历史宿主验收见[兼容记录](docs/COMPATIBILITY.md)，版本变化见 [CHANGELOG](CHANGELOG.md)。
 
-以下为 Windows DSH Desktop 0.2.2-rc.1 的实际 Web 设置页，使用隔离合成模板；不展示私人内容。预览显示预计解析结果，不代表最终请求已经注入。
+以下为 Windows DSH Desktop 0.2.2-rc.1 时期的历史 Web 设置页截图（隔离合成模板），本次 0.3.0-rc.4 适配未重新截图。预览显示预计解析结果，不代表最终请求已经注入。
 
 ![模式分配与预览诊断入口](assets/preview-light.png)
 
@@ -106,6 +106,6 @@ npm run check
 
 旧候选的排除配置会安全迁移：旧开关开启时已排除项变为“不注入”，关闭时忽略旧名单。迁移是确定性的；下一次正常保存将映射与格式版本原子提交，冲突时不提交。模板正文、工作区覆盖及旧字段保留，已保存的新映射优先，不在启动时后台改写配置。
 
-当前模式使用 RC5 的公开会话投影识别，不使用冻结的创建 header。有显式映射却无法确定当前 ID 时停止组装；全部继承默认时保留原选择逻辑。Complete Persona 仍按宿主规则成为唯一最终提示词。Prompt Inject 不加载 RP 总则、角色卡、世界书或记忆。切换设置不撤回历史、摘要或在途请求。
+当前模式直接使用宿主的公开预设服务 `agentPresets.presetForSession` 识别，不使用冻结的创建 header，也不保留旧会话投影回退。该服务缺失、未返回当前 ID 或调用失败时停止组装并抛错；全部继承默认时保留原选择逻辑。Complete Persona 仍按宿主规则成为唯一最终提示词。Prompt Inject 不加载 RP 总则、角色卡、世界书或记忆。切换设置不撤回历史、摘要或在途请求。
 
-Windows x64 / DSH Desktop 0.2.2-rc.1 的实际验证范围见[兼容记录](docs/COMPATIBILITY.md)。
+Windows x64 / DSH Desktop 0.3.0-rc.4 的本轮验证范围（源码 API 核对、24 项测试、隔离 Profile 安装与加载检查；浏览器交互与真实请求捕获未测）见[兼容记录](docs/COMPATIBILITY.md)。

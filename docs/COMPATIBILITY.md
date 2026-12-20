@@ -2,11 +2,18 @@
 
 ## 当前范围 / Current scope
 
-- Package **0.1.8** declares DSH `0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5`; Node **24+**.
-- Current target: Windows x64 DSH Desktop **0.2.2-rc.5**. See [v0.1.8 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.8).
+- Package **0.1.9** declares DSH exact `0.3.0-rc.4`; Node `^24.22.3 || >=26.13.1`.
+- Current target: Windows x64 DSH Desktop **0.3.0-rc.4** (`dsh-desktop@0.3.0-rc.4`). See [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9).
 - 声明接受范围不等于每个版本、平台及第三方组合都完成同等验收。下面的 RC2/RC3/RC5 测试数量与安装状态是对应日期的历史记录。
 - Declared ranges are not equal validation of every build/platform/combination. Historical RC2/RC3/RC5 records below retain their dates and scope.
 - Linux/macOS and arbitrary host builds remain untested.
+
+## 0.1.9 — 0.3.0-rc.4 load range (2026-12-20)
+
+- Target: Windows x64 DSH Desktop **0.3.0-rc.4** (buildIdentity `dsh-desktop@0.3.0-rc.4`; host runtime Node **v24.22.3**, pnpm **11.28.5**). `engines.dsh` is now the exact `0.3.0-rc.4`; the old OR list of 0.2.0-rc.2 through 0.2.2-rc.5 was removed because the rc.4 host refuses and rolls back a plugin whose `engines.dsh` does not satisfy the running version. `engines.node` is aligned to the host's `^24.22.3 || >=26.13.1`. No future version is declared.
+- Peer hygiene: `@deepseek-ai/dsh-settings`, `@deepseek-ai/dsh-system-prompt` and `@deepseek-ai/dsh-client-ui-settings` moved to `0.3.0-rc.4`; `@deepseek-ai/cordis` `^4.2.1`, `@deepseek-ai/schemastery` `^3.20.1`, `react` `^19.3.1`, matching the rc.4 runtime manifests. The host gate is decided by `engines.dsh`; peer ranges are declaration hygiene.
+- Source/API check against host source `0.3.0-rc.4`: `SystemPrompt.section({ name, order, text })` and `SystemPrompt.variable(name, provider)` in `dsh-system-prompt`; `Settings.configure(presentation, owner = ctx.fiber)` in `dsh-settings`; `agentPresets.presetForSession(session): string | null` and `list()` in `dsh-agent-preset-registry`. Client surfaces checked: Slot `ctx.slots.inject/register` and `settings.section`; `configForms.get/describe`; `locale.register/bind`; `remote.$on('settings/document-updated')`; `remote.agentPresets.list()`; forwarded `connection/reset`. The 0.3.0 upgrade guide deprecates the generic session projection state/evaluate reads in favour of `ctx.sessionData`; this release removes the legacy `sessionProjections.stateOf` fallback and resolves directly through `agentPresets.presetForSession`. If that service is absent or returns no current ID, assembly throws "current Agent Preset unavailable" instead of falling back, and a thrown call propagates.
+- Evidence: `node --check` on all three entry files; generated browser-resolver sync check; `node --test tests/*.test.mjs` on Node v24.22.3 passed **24/24** (the preset test also asserts that a missing `agentPresets` service fails closed without reading `sessionProjections`); final tgz installed with `dsh plugin --profile web add` into an isolated `DSH_HOME`; isolated web profile booted, served the authenticated Web shell with `dsh-prompt-inject/client.js` in its plugin bundle list, and the served bundle contained the plugin's settings strings. No browser GUI interaction or live request capture was performed for this maintenance; other platforms, third-party UI styles and any 0.2.x host are NOT TESTED this round. Upstream release tag `dsh-v0.3.0-rc.4` was confirmed at commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`, published 2026-12-17T11:51:53Z; the installed desktop runtime and npm package both identify as 0.3.0-rc.4.
 
 ## 0.1.8 — 0.2.2-rc.5 load range (2026-11-19)
 
