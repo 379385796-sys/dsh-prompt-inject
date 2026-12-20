@@ -1,111 +1,125 @@
-# 系统提示词注入 · DSH Prompt Inject
+# DSH Prompt Inject
 
-**Original Author:** [H1a3x](https://github.com/H1a3x)
+**为不同 Agent 模式赋予不同的提示词。**
 
+**Original Author:** [H1a3x](https://github.com/H1a3x)  
 **Current Maintainer:** [379385796-sys](https://github.com/379385796-sys)
 
-[English](README.en.md) · [下载 v0.1.9](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) · [兼容记录](docs/COMPATIBILITY.md)
+[![版本 0.1.9](https://img.shields.io/badge/version-0.1.9-4D6BFE)](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9)
+![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
+![DSH Desktop 0.3.0-rc.4](https://img.shields.io/badge/DSH_Desktop-0.3.0--rc.4-697586)
+[![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
-管理命名 System Prompt 模板，为每种 Agent 模式直接选择跟随默认、不注入或指定模板，支持工作区覆盖、动态预设识别与自动保存。
+[下载与安装](#下载与安装) · [快速上手](#快速上手) · [文档与支持](#文档与支持) · [English](README.en.md)
 
-这是 [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject) 的维护适配版，保留原作者版权与 MIT 许可，**不是上游官方发行**。来源与修改见 [UPSTREAM](docs/UPSTREAM.md)。
+DSH Prompt Inject 是面向 DSH（DeepSeek Harness）Desktop 的 System Prompt 模板管理与注入插件。
 
-**当前版本 0.1.9（发行更正）：** 本版是唯一正式版。0.1.9、0.1.10、0.1.11 三次发布运行时代码完全一致（`lib/` 字节一致）；0.1.10/0.1.11 是仅改文档的勘误发布，但文档仍含错误宿主包名，均已撤回。修正后的 v0.1.9 使用准确身份：Windows x64 **DSH Desktop 0.3.0-rc.4**；上游 tag `dsh-v0.3.0-rc.4`；公开 npm 宿主包 `@deepseek-ai/dsh@0.3.0-rc.4`；本机安装的 desktop runtime 包 `@deepseek-ai/dsh-desktop-runtime@0.3.0-rc.4`（未单独发布到 npm）；`@deepseek-ai/dsh-desktop` 仅为官方仓库的 private workspace 应用名（`apps/desktop/package.json`），不是 npm 或已安装包。0.1.9 的 DSH rc.4 兼容适配详见 [CHANGELOG](CHANGELOG.md)。已安装 0.1.10/0.1.11 的用户运行不受影响，可继续使用；如需统一版本与文档，可备份模板后卸载并重装 v0.1.9。
+它让你维护一个命名的模板库，设置全局默认模板，按工作区覆盖，并为每个 Agent 模式直接选择跟随默认、不注入或指定模板。下拉选择自动保存，Agent 模式列表随宿主注册信息动态同步，并提供预览与诊断。
+
+本项目是 [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject) 的独立维护适配版，保留原作者版权与 MIT 许可，**不是上游官方发行**。来源、署名与本地修改记录见[上游与适配记录](docs/UPSTREAM.md)。
+
+## 核心功能
+
+- **命名提示词模板库**：添加、编辑、删除和预览模板；模板名称唯一，创建后作为引用键不可修改。
+- **全局默认模板**：选择一份全局默认模板，或选择「不注入」作为默认；新建模板不会自动选中。
+- **按工作区覆盖**：每个工作区可跟随全局、不注入或指定模板，设置保留在折叠的高级区域中。
+- **逐 Agent 模式分配**：每个 Agent 模式可直接选择跟随默认、不注入或某个指定模板；模式列表来自宿主当前注册信息，默认继承关系清晰可见。
+- **自动保存与冲突保护**：模式下拉选择后自动保存，界面显示保存中、已保存或错误；保存冲突时保留草稿，刷新并重新检查后再保存。
+- **动态预设识别**：打开设置、重连、刷新以及收到宿主预设设置更新通知时同步 Agent 模式列表；暂时不可用的模式不显示为可选模式，但已保存的映射会保留。
+- **预览与诊断**：在高级区域选择工作区与 Agent Preset，查看预计模板、命中来源、解析状态和正文；预览仅用于当前页面，不保存配置、不发送模型请求。
 
 ## 模板如何生效
 
-- 添加、编辑、删除和预览命名模板。
-- 选择全局模板，或选择“不注入”。创建模板本身不会自动选中它。
-- 每个工作区可以跟随全局、不注入，或使用指定模板；覆盖设置保留在折叠的高级区域。
-- 每个 Agent 模式直接分配模板，模式名来自宿主注册信息和官方本地化；新增模式在打开设置或刷新后同步。
-- 下拉选择自动保存，明确显示保存中、已保存及冲突错误。
-- 使用宿主原生配置表单保存；冲突时保留草稿，刷新后重新检查并保存。
+优先级从高到低：
 
-以下继承示例适用于模式选择“跟随默认”时；指定模板或“不注入”的模式选择优先。
+1. **Agent 模式显式选择**：指定模板或「不注入」优先于工作区和全局默认。
+2. **工作区覆盖**：模式选择「跟随默认」时，先使用工作区覆盖（指定模板或不注入）。
+3. **全局默认**：没有工作区覆盖时，使用全局默认模板或「不注入」。
 
-| 全局选择 | 当前工作区选择 | 结果 |
+以下为示例配置，模板名称与正文均为举例，**不是插件内置模板**：
+
+| 配置位置 | 示例选择 | 效果 |
 | --- | --- | --- |
-| 通用助手 | 跟随全局 | 使用“通用助手” |
-| 通用助手 | 不注入 | 此工作区不追加模板 |
-| 通用助手 | 代码审查 | 此工作区使用“代码审查” |
-| 不注入 | 跟随全局 | 不追加模板 |
+| 模板库 | 「简洁回答」「代码审查」 | 用户自行创建的命名模板 |
+| 全局默认模板 | 简洁回答 | 未覆盖的工作区、跟随默认的模式使用它 |
+| 工作区 `D:\work\review` | 代码审查 | 该工作区覆盖全局默认 |
+| Agent 模式「标准模式」 | 跟随默认 · 简洁回答 | 继承工作区设置；没有覆盖时使用全局默认 |
+| Agent 模式「PTC 模式」 | 代码审查 | 显式指定，优先于工作区与全局默认 |
+| Agent 模式「角色推演」 | 不注入 | 该模式不追加模板，优先于工作区与全局默认 |
 
-这些是选择规则示例，不是内置模板。宿主的 **complete persona** 可排除此插件的提示段；不能保证任意 Agent 预设都会注入。
+删除模板时，全局选择会被清空；指向它的工作区覆盖会变为「不注入」；显式引用它的 Agent 模式会保留为未解析状态并停止注入，不会回退到其他模板。
 
-## 安装
+模板与选择规则在**下一次模型请求组装时**生效；面板预览只表示预计结果，是否实际注入应以最终组装的提示词或实际请求为准。宿主的 **complete persona** 可排除本插件的提示段，不能保证任意 Agent 预设都会被注入。
 
-当前版本为 **0.1.9**。Node 要求 `^24.22.3 || >=26.13.1`，声明的 DSH 范围为精确版本 `0.3.0-rc.4`。当前目标为 Windows x64 的 DSH Desktop **0.3.0-rc.4**（上游 tag `dsh-v0.3.0-rc.4`；公开 npm 宿主包 `@deepseek-ai/dsh@0.3.0-rc.4`；本机安装的 desktop runtime 包 `@deepseek-ai/dsh-desktop-runtime@0.3.0-rc.4`，未单独发布到 npm；`@deepseek-ai/dsh-desktop` 仅为 private workspace 应用名）。0.2.x 旧宿主的声明已移除，其历史验收记录保留在本仓库但本轮未复测；其他平台未验证。
+## 界面截图
 
-1. 从 [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) 下载 `dsh-prompt-inject-0.1.9.tgz` 与同名 `.sha256`。
-2. 用 `Get-FileHash -Algorithm SHA256 -LiteralPath '<tgz完整路径>'` 核对校验值。
-3. 通过 DSH 插件管理器安装本地 tgz，或使用已配置的 CLI：
+<img src="assets/preview-light.png" width="680" alt="DSH Prompt Inject 设置页：默认模板与 Agent 模式模板分配（真实界面）">
+
+真实界面截图来自 DSH Desktop **0.2.2-rc.1** 时期的历史 Web 设置页（隔离合成模板）；本次 0.3.0-rc.4 适配未重新截图。图中「global」等名称仅用于演示，不是内置模板。更多截图：[模板管理与默认模板（历史 RC5）](assets/settings-zh.png) · [逐 Agent 模式选择（历史 RC5）](assets/settings-zh-modes.png) · [插件管理器卡片](assets/manager-zh.png)
+
+## 下载与安装
+
+当前版本 **0.1.9**，面向 **Windows x64** 的 DSH Desktop，目标宿主为 **DSH Desktop 0.3.0-rc.4**（上游 tag `dsh-v0.3.0-rc.4`；公开 npm 宿主包 `@deepseek-ai/dsh@0.3.0-rc.4`；完整宿主包身份见[兼容记录](docs/COMPATIBILITY.md)）。`engines.dsh` 仅声明精确版本 `0.3.0-rc.4`，需要 Node.js `^24.22.3 || >=26.13.1`。旧 0.2.x 宿主声明已移除，其历史记录保留在兼容文档中但本轮未复测；其他平台未验证。
+
+从 [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) 下载：
+
+| 下载 | 用途 |
+| --- | --- |
+| [dsh-prompt-inject-0.1.9.tgz](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.1.9/dsh-prompt-inject-0.1.9.tgz) | 插件安装包 |
+| [dsh-prompt-inject-0.1.9.tgz.sha256](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.1.9/dsh-prompt-inject-0.1.9.tgz.sha256) | 校验安装包 |
+
+1. 用 PowerShell 计算安装包的 SHA-256，并与 `.sha256` 文件中的值比对：
+
+   ```powershell
+   Get-FileHash -Algorithm SHA256 -LiteralPath '<tgz完整路径>'
+   ```
+
+2. 在 DSH 的插件管理器中安装本地 tgz；若已配置 DSH CLI，也可以执行：
 
    ```text
    dsh plugin --profile <你的Profile> add <tgz完整路径>
    ```
 
-4. 重启后核对包名 `dsh-prompt-inject`、配置入口 ID `prompt-inject`、版本 `0.1.9`。
+3. 重启 DSH，确认包名为 `dsh-prompt-inject`、配置入口 ID 为 `prompt-inject`、版本为 `0.1.9`。
 
-模板管理依赖宿主的 settings、systemPrompt、客户端设置表单、Cordis、Schemastery 和 React 接口；精确 peer 范围见 [package.json](package.json)。不依赖另外三款 DSH 插件，不应为绕过版本检查而手改宿主依赖。
+请从本仓库 Release 下载并核对校验值，不要把 Source code ZIP 当作安装包；不要为绕过版本检查而手动修改宿主依赖。升级前请先备份模板；模板管理所需的宿主接口由宿主提供，不依赖其他 DSH 插件。
 
-## 第一次使用
+**版本说明（v0.1.9 发行更正）：** 2026-12-20 首次发布 v0.1.9 后，0.1.10 与 0.1.11 曾作为仅改文档的勘误发布，但宿主包身份仍有误，均已撤回。当前公开的 v0.1.9 Release 与安装包是更正后重新构建并替换的资产，也是唯一正式版本；三次发布的运行时代码完全一致（`lib/` 字节一致），没有代码、依赖、兼容范围、设置或注入行为变化。已安装 0.1.10/0.1.11 的用户运行不受影响，可继续使用；如需统一版本与文档，请先备份模板，再卸载并安装更正后的 v0.1.9。完整过程见 [CHANGELOG](CHANGELOG.md)、[RELEASE_NOTES](RELEASE_NOTES.md) 与[上游与适配记录](docs/UPSTREAM.md)。
 
-1. 打开 **设置 → 系统提示词注入**，直接进入完整管理页面。
-2. 点击“添加模板”，填写唯一名称与正文并保存。例如用“简洁回答”作为名称，正文写“回答时先给结论，再列必要依据。”
-3. 在“全局默认模板”选择该模板；需要例外时，在“按工作区覆盖”中单独选择。
-4. 展开高级区域的“预览与诊断”，选择工作区及 Agent Preset，检查预计模板、来源和正文。预览仅在本页生效，不保存选择、不发送模型请求，也不会猜测当前聊天目标。
-5. 发起下一次模型请求。是否进入最终提示词，应以最终组装或请求为准，面板预览不等于已经注入。
+## 快速上手
 
-模板以明文保存在 Profile 配置中，会进入模型请求与会话历史，fork 和备份也可能包含。请勿存放 API Key、密码或其他凭据。切换模板不会撤回已接受的请求、已有历史或压缩前缀。
+1. 打开 **设置 → 系统提示词注入**。
+2. 在「模板管理」点击「添加模板」，填写模板名称与提示词正文并点击「保存」。例如创建名为「简洁回答」的模板，正文写「回答时先给结论，再列必要依据。」
+3. 在「默认模板」中选择刚创建的模板，或选择「不注入」。
+4. 在「Agent 模式与提示词」中为每个 Agent 模式选择跟随默认、指定模板或「不注入」；下拉选择会自动保存。需要工作区例外时，在页面下方高级区域的「按工作区覆盖」中设置。
+5. 展开「预览与诊断」，选择工作区与 Agent Preset，检查预计模板、命中来源、状态与正文。预览不会保存配置，也不会发送请求。
+6. 发送下一次模型请求；最终是否注入以最终组装的提示词或实际请求为准。
+
+## 使用边界与隐私
+
+- **模板明文保存**：模板与选择保存在 Profile 配置中，会随系统提示进入模型请求与会话历史，fork 和备份也可能包含。请勿存放 API Key、密码或其他凭据。
+- **不撤回既有内容**：切换模板或选择「不注入」只影响后续模型请求组装，不会撤回已接受的请求、已有历史、摘要或压缩前缀。
+- **模板失效不回退**：显式指定的模板不存在、名称为空、重复或配置无效时，停止注入并显示未解析状态与诊断，不会回退到其他模板。
+- **保存冲突**：配置已被其他窗口或操作更新时，保存会被拒绝并保留草稿；请刷新配置、检查最新状态后再保存，不要用旧页面反复覆盖。
+- **工作区匹配不是权限隔离**：匹配会去掉末尾分隔符，但保留路径大小写与内部分隔符差异，请以面板列出的工作区路径为准。
+- **不保证所有预设都会注入**：宿主的 complete persona 可排除本插件的提示段；预览只是预计结果，最终提示词由宿主组装决定。历史 Agent Preset 解析、旧配置迁移等实现细节见[兼容记录](docs/COMPATIBILITY.md)、[逐 Agent 模板选择与迁移](docs/PRESET-EXCLUSION.md)与[上游与适配记录](docs/UPSTREAM.md)。
 
 ## 常见问题
 
-**创建并保存了模板，为什么没生效？** 检查全局选择与工作区覆盖，确认没有选“不注入”。保存只影响下一次组装；complete persona 会按宿主规则排除此段。
+**创建并保存了模板，为什么没有生效？** 检查「默认模板」、工作区覆盖与 Agent 模式选择，确认没有选择「不注入」或引用了失效模板；同时确认宿主没有通过 complete persona 排除本插件的提示段。保存只影响下一次模型请求组装。
 
-**为什么相似的工作区路径没有共用覆盖？** 匹配会去掉末尾分隔符并保留根路径语义，但不统一路径大小写或内部斜杠形式。请以面板列出的工作区路径为准。这不是权限隔离机制。
+**为什么相似的工作区路径没有共用覆盖？** 工作区匹配会去掉末尾分隔符并保留根路径语义，但不会统一路径大小写或内部分隔符形式；请使用面板列出的工作区路径。这不是权限隔离机制。
 
-**删除选中的模板会怎样？** 使用它的全局选择会清空，显式工作区选择会变为“不注入”，不会意外改为跟随全局。
+**删除选中的模板会怎样？** 全局默认选择会被清空；指向它的工作区覆盖会变为「不注入」；显式指定该模板的 Agent 模式会保留未解析引用并停止注入，不会静默改用其他模板。需要时请重新创建同名模板或改选其他模板。
 
-**保存冲突怎么办？** 保留草稿，刷新配置，检查最新状态后再保存；不要用旧页面反复覆盖。
+**保存冲突怎么办？** 保留当前草稿，刷新配置并检查最新状态后再保存；不要用旧页面反复覆盖。
 
-**如何卸载？** 先备份自己需要的模板，再用插件管理器或 `dsh plugin --profile <你的Profile> remove dsh-prompt-inject`。卸载不撤回模型已收到的内容，也不保证删除保留配置或历史。
+**如何卸载？** 先备份需要的模板，再使用插件管理器或 `dsh plugin --profile <你的Profile> remove dsh-prompt-inject`。卸载不会撤回模型已收到的内容，也不保证删除保留的配置或历史。
 
-## 开发与界面资料
+## 文档与支持
 
-仓库直接分发 `lib/` JavaScript；`build` 检查共享解析器的浏览器副本与语法，不需要编译 UI。修改 `lib/selection.js` 后先运行 `node scripts/sync-client-resolver.mjs`，构建会拒绝不同步的副本。配置临时目录和工具缓存后运行：
+- **使用与技术文档**：[兼容性与验证记录](docs/COMPATIBILITY.md) · [上游来源与本地适配](docs/UPSTREAM.md) · [逐 Agent 模板选择与迁移](docs/PRESET-EXCLUSION.md) · [更新记录](CHANGELOG.md) · [v0.1.9 发行说明](RELEASE_NOTES.md)
+- **开发**：仓库直接分发 `lib/` JavaScript，无需构建 UI。修改 `lib/selection.js` 后请运行 `node scripts/sync-client-resolver.mjs` 同步浏览器副本，再执行 `npm run check` 检查语法并运行现有合成回归（不访问个人 Profile）。开发需要 Node.js `^24.22.3 || >=26.13.1`，精确 peer 声明见 [package.json](package.json)。
+- **问题与反馈**：[提交 Issue](https://github.com/379385796-sys/dsh-prompt-inject/issues)
 
-```text
-npm run check
-```
-
-该命令执行语法检查与现有合成回归，不访问个人 Profile。历史宿主验收见[兼容记录](docs/COMPATIBILITY.md)，版本变化见 [CHANGELOG](CHANGELOG.md)。
-
-以下为 Windows DSH Desktop 0.2.2-rc.1 时期的历史 Web 设置页截图（隔离合成模板），本次 0.3.0-rc.4 适配未重新截图。预览显示预计解析结果，不代表最终请求已经注入。
-
-![模式分配与预览诊断入口](assets/preview-light.png)
-
-历史 RC5 模板与模式页面（示例配置）：
-
-![模板管理与默认模板](assets/settings-zh.png)
-
-![逐 Agent 模式模板选择](assets/settings-zh-modes.png)
-
-许可见 [MIT](LICENSE)，作者与依赖说明见[第三方声明](THIRD_PARTY_NOTICES.md)及[上游记录](docs/UPSTREAM.md)。
-
-## Agent 模式与提示词
-
-设置 → 系统提示词注入：保留模板库，选择一份默认模板，然后在每种 Agent 模式右侧直接选择：
-
-- **跟随默认 · 模板名称**：继承工作区覆盖；没有覆盖时使用默认模板。
-- **不注入**：该模式不追加 Prompt Inject 模板。
-- **具体模板**：使用库中指定模板，优先于工作区和默认模板。
-
-每次下拉选择自动保存，界面明确显示保存中、已保存或错误。工作区覆盖和配置诊断在折叠区保留。指定模板被删除或失效时显示未解析并停止注入，不回退到其他模板。模板名称是现有不可编辑的唯一引用键，没有新增另一套模板 ID。
-
-模式列表来自当前宿主注册项；使用官方内置本地化名称和第三方注册名，ID 为辅助信息。重新打开设置、重连或刷新会同步列表，并响应宿主预设设置更新通知。没有覆盖所有插件注册变化的可靠统一事件，因此不声称所有变更都会无条件即时推送。新增项默认继承；暂时消失的 ID 不显示为可用项，其映射仍保留，重新注册同 ID 后恢复。
-
-旧候选的排除配置会安全迁移：旧开关开启时已排除项变为“不注入”，关闭时忽略旧名单。迁移是确定性的；下一次正常保存将映射与格式版本原子提交，冲突时不提交。模板正文、工作区覆盖及旧字段保留，已保存的新映射优先，不在启动时后台改写配置。
-
-当前模式直接使用宿主的公开预设服务 `agentPresets.presetForSession` 识别，不使用冻结的创建 header，也不保留旧会话投影回退。该服务缺失、未返回当前 ID 或调用失败时停止组装并抛错；全部继承默认时保留原选择逻辑。Complete Persona 仍按宿主规则成为唯一最终提示词。Prompt Inject 不加载 RP 总则、角色卡、世界书或记忆。切换设置不撤回历史、摘要或在途请求。
-
-Windows x64 / DSH Desktop 0.3.0-rc.4 的本轮验证范围（源码 API 核对、24 项测试、隔离 Profile 安装与加载检查；浏览器交互与真实请求捕获未测）见[兼容记录](docs/COMPATIBILITY.md)。
+采用 [MIT License](LICENSE)。Original Author: [H1a3x](https://github.com/H1a3x)；Current Maintainer: [379385796-sys](https://github.com/379385796-sys)。本项目是基于 [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject) 的独立维护适配版，不是上游官方发行；维护贡献与依赖署名见[第三方声明](THIRD_PARTY_NOTICES.md)。
