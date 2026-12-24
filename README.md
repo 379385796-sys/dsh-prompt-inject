@@ -1,28 +1,38 @@
-# DSH Prompt Inject
+# DSH Context Studio
 
 **为不同 Agent 模式赋予不同的提示词。**
 
 **Original Author:** [H1a3x](https://github.com/H1a3x)  
 **Current Maintainer:** [379385796-sys](https://github.com/379385796-sys)
 
-[![版本 0.1.9](https://img.shields.io/badge/version-0.1.9-4D6BFE)](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9)
+[![版本 0.2.0](https://img.shields.io/badge/version-0.2.0-4D6BFE)](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.2.0)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 ![DSH Desktop 0.3.0-rc.4](https://img.shields.io/badge/DSH_Desktop-0.3.0--rc.4-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
 [下载与安装](#下载与安装) · [快速上手](#快速上手) · [文档与支持](#文档与支持) · [English](README.en.md)
 
-DSH Prompt Inject 是面向 DSH（DeepSeek Harness）Desktop 的 System Prompt 模板管理与注入插件。
+DSH Context Studio 是面向 DSH（DeepSeek Harness）Desktop 的上下文管理插件，包含 Prompt Inject 与 Cognitive State Transfer（CST）两项核心能力。
 
-它让你维护一个命名的模板库，设置全局默认模板，按工作区覆盖，并为每个 Agent 模式直接选择跟随默认、不注入或指定模板。下拉选择自动保存，Agent 模式列表随宿主注册信息动态同步，并提供预览与诊断。
+Prompt Inject 让你维护一个命名的模板库，设置全局默认模板，按工作区覆盖，并为每个 Agent 模式直接选择跟随默认、不注入或指定模板。下拉选择自动保存，Agent 模式列表随宿主注册信息动态同步，并提供预览与诊断。
 
 本项目是 [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject) 的独立维护适配版，保留原作者版权与 MIT 许可，**不是上游官方发行**。来源、署名与本地修改记录见[上游与适配记录](docs/UPSTREAM.md)。
+
+## 0.2.0 新增：CST 会话状态迁移
+
+CST 在同一个插件内新增，不替代原有 Prompt Inject 功能：Prompt Inject 主动设定当前思考条件，CST 从源 Session 当前有效消息面确定性提取原生消息模板，并在新 Session 初始化时一次性恢复。
+
+- **统一设置入口**：设置中只有一个 **DSH Context Studio** 入口，内含「Prompt Inject」与「CST」两个标签页；产品入口使用原创单星芒图标，CST 标签与会话右键提取使用原创双星芒图标。
+- **会话标签右键菜单「提取 CST」**：与「复制 Session ID」相邻，一键提取并保存到 CST 模板库；默认以源 Session 名称命名，冲突时自动追加序号；不修改源 Session。
+- **确定性提取**：纯代码保留 User、Assistant Text、Reasoning 及原生压缩摘要（`compact-checkpoint`）与顺序；剥离 Tool Call、Tool Result、System、Developer、Runtime Context、执行/审批/调度状态及 provider 重放元数据；不调用模型、不依赖第三方上下文管理插件。
+- **CST 设置区**：同一设置入口中的 CST 标签页，提供模板管理（预览、重命名、删除、导入导出）、默认模板（默认不恢复）与 Agent Preset 绑定；CST 不使用工作区覆盖。
+- **原生一次性恢复**：新会话创建时先由目标装配自身系统提示、Prompt Inject、工具与运行环境，再按原生角色与顺序恢复模板消息；不每轮重复注入。详见[工程报告](0.2.0-Coding-Report.md)。
 
 ## 核心功能
 
 - **命名提示词模板库**：添加、编辑、删除和预览模板；模板名称唯一，创建后作为引用键不可修改。
 - **全局默认模板**：选择一份全局默认模板，或选择「不注入」作为默认；新建模板不会自动选中。
-- **按工作区覆盖**：每个工作区可跟随全局、不注入或指定模板，设置保留在折叠的高级区域中。
+- **按工作区覆盖（Prompt Inject）**：每个工作区可跟随全局、不注入或指定模板，设置保留在折叠的高级区域中。
 - **逐 Agent 模式分配**：每个 Agent 模式可直接选择跟随默认、不注入或某个指定模板；模式列表来自宿主当前注册信息，默认继承关系清晰可见。
 - **自动保存与冲突保护**：模式下拉选择后自动保存，界面显示保存中、已保存或错误；保存冲突时保留草稿，刷新并重新检查后再保存。
 - **动态预设识别**：打开设置、重连、刷新以及收到宿主预设设置更新通知时同步 Agent 模式列表；暂时不可用的模式不显示为可选模式，但已保存的映射会保留。
@@ -59,14 +69,14 @@ DSH Prompt Inject 是面向 DSH（DeepSeek Harness）Desktop 的 System Prompt �
 
 ## 下载与安装
 
-当前版本 **0.1.9**，面向 **Windows x64** 的 DSH Desktop，目标宿主为 **DSH Desktop 0.3.0-rc.4**（上游 tag `dsh-v0.3.0-rc.4`；公开 npm 宿主包 `@deepseek-ai/dsh@0.3.0-rc.4`；完整宿主包身份见[兼容记录](docs/COMPATIBILITY.md)）。`engines.dsh` 仅声明精确版本 `0.3.0-rc.4`，需要 Node.js `^24.22.3 || >=26.13.1`。旧 0.2.x 宿主声明已移除，其历史记录保留在兼容文档中但本轮未复测；其他平台未验证。
+当前版本 **0.2.0**，面向 **Windows x64** 的 DSH Desktop，目标宿主为 **DSH Desktop 0.3.0-rc.4**（上游 tag `dsh-v0.3.0-rc.4`；公开 npm 宿主包 `@deepseek-ai/dsh@0.3.0-rc.4`；完整宿主包身份见[兼容记录](docs/COMPATIBILITY.md)）。`engines.dsh` 仅声明精确版本 `0.3.0-rc.4`，需要 Node.js `^24.22.3 || >=26.13.1`。旧 0.2.x 宿主声明已移除，其历史记录保留在兼容文档中但本轮未复测；其他平台未验证。
 
-从 [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) 下载：
+从 [v0.2.0 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.2.0) 下载：
 
 | 下载 | 用途 |
 | --- | --- |
-| [dsh-prompt-inject-0.1.9.tgz](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.1.9/dsh-prompt-inject-0.1.9.tgz) | 插件安装包 |
-| [dsh-prompt-inject-0.1.9.tgz.sha256](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.1.9/dsh-prompt-inject-0.1.9.tgz.sha256) | 校验安装包 |
+| [dsh-prompt-inject-0.2.0.tgz](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.2.0/dsh-prompt-inject-0.2.0.tgz) | 插件安装包 |
+| [dsh-prompt-inject-0.2.0.tgz.sha256](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.2.0/dsh-prompt-inject-0.2.0.tgz.sha256) | 校验安装包 |
 
 1. 用 PowerShell 计算安装包的 SHA-256，并与 `.sha256` 文件中的值比对：
 
@@ -80,15 +90,15 @@ DSH Prompt Inject 是面向 DSH（DeepSeek Harness）Desktop 的 System Prompt �
    dsh plugin --profile <你的Profile> add <tgz完整路径>
    ```
 
-3. 重启 DSH，确认包名为 `dsh-prompt-inject`、配置入口 ID 为 `prompt-inject`、版本为 `0.1.9`。
+3. 重启 DSH，确认包名为 `dsh-prompt-inject`、配置入口 ID 为 `prompt-inject`、版本为 `0.2.0`。
 
 请从本仓库 Release 下载并核对校验值，不要把 Source code ZIP 当作安装包；不要为绕过版本检查而手动修改宿主依赖。升级前请先备份模板；模板管理所需的宿主接口由宿主提供，不依赖其他 DSH 插件。
 
-**版本说明（v0.1.9 发行更正）：** 2026-12-20 首次发布 v0.1.9 后，0.1.10 与 0.1.11 曾作为仅改文档的勘误发布，但宿主包身份仍有误，均已撤回。当前公开的 v0.1.9 Release 与安装包是更正后重新构建并替换的资产，也是唯一正式版本；三次发布的运行时代码完全一致（`lib/` 字节一致），没有代码、依赖、兼容范围、设置或注入行为变化。已安装 0.1.10/0.1.11 的用户运行不受影响，可继续使用；如需统一版本与文档，请先备份模板，再卸载并安装更正后的 v0.1.9。完整过程见 [CHANGELOG](CHANGELOG.md)、[RELEASE_NOTES](RELEASE_NOTES.md) 与[上游与适配记录](docs/UPSTREAM.md)。
+**版本说明（v0.2.0）：** 产品显示名改为 **DSH Context Studio**，保留包名、插件 ID、配置命名空间及原有模板。新增的 CST 将源会话当前有效消息面中的原生 User、Assistant Text/Reasoning 与压缩摘要做成模板，在符合条件的新会话中一次性恢复；工具调用、工具结果、运行时上下文与执行状态不随模板迁移。该版本验证的是确定性提取与原生恢复，不保证思考连续性或认知状态迁移。理论研究报告指出的历史污染边界仍然适用：大量原文不等于成熟方法论。完整变更见 [CHANGELOG](CHANGELOG.md) 与 [v0.2.0 发行说明](RELEASE_NOTES.md)。
 
 ## 快速上手
 
-1. 打开 **设置 → 系统提示词注入**。
+1. 打开 **设置 → DSH Context Studio**，在「Prompt Inject」标签页中配置提示词模板；CST 模板与恢复规则在「CST」标签页中配置。
 2. 在「模板管理」点击「添加模板」，填写模板名称与提示词正文并点击「保存」。例如创建名为「简洁回答」的模板，正文写「回答时先给结论，再列必要依据。」
 3. 在「默认模板」中选择刚创建的模板，或选择「不注入」。
 4. 在「Agent 模式与提示词」中为每个 Agent 模式选择跟随默认、指定模板或「不注入」；下拉选择会自动保存。需要工作区例外时，在页面下方高级区域的「按工作区覆盖」中设置。
@@ -118,7 +128,7 @@ DSH Prompt Inject 是面向 DSH（DeepSeek Harness）Desktop 的 System Prompt �
 
 ## 文档与支持
 
-- **使用与技术文档**：[兼容性与验证记录](docs/COMPATIBILITY.md) · [上游来源与本地适配](docs/UPSTREAM.md) · [逐 Agent 模板选择与迁移](docs/PRESET-EXCLUSION.md) · [更新记录](CHANGELOG.md) · [v0.1.9 发行说明](RELEASE_NOTES.md)
+- **使用与技术文档**：[兼容性与验证记录](docs/COMPATIBILITY.md) · [上游来源与本地适配](docs/UPSTREAM.md) · [逐 Agent 模板选择与迁移](docs/PRESET-EXCLUSION.md) · [更新记录](CHANGELOG.md) · [v0.2.0 发行说明](RELEASE_NOTES.md)
 - **开发**：仓库直接分发 `lib/` JavaScript，无需构建 UI。修改 `lib/selection.js` 后请运行 `node scripts/sync-client-resolver.mjs` 同步浏览器副本，再执行 `npm run check` 检查语法并运行现有合成回归（不访问个人 Profile）。开发需要 Node.js `^24.22.3 || >=26.13.1`，精确 peer 声明见 [package.json](package.json)。
 - **问题与反馈**：[提交 Issue](https://github.com/379385796-sys/dsh-prompt-inject/issues)
 

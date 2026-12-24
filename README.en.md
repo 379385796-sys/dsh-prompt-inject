@@ -1,28 +1,38 @@
-# DSH Prompt Inject
+# DSH Context Studio
 
 **Give each Agent mode its own prompt.**
 
 **Original Author:** [H1a3x](https://github.com/H1a3x)  
 **Current Maintainer:** [379385796-sys](https://github.com/379385796-sys)
 
-[![Version 0.1.9](https://img.shields.io/badge/version-0.1.9-4D6BFE)](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9)
+[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-4D6BFE)](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.2.0)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 ![DSH Desktop 0.3.0-rc.4](https://img.shields.io/badge/DSH_Desktop-0.3.0--rc.4-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
 [Download and install](#download-and-install) · [Quick start](#quick-start) · [Documentation](#documentation) · [简体中文](README.md)
 
-DSH Prompt Inject is a System Prompt template management and injection plugin for DSH (DeepSeek Harness) Desktop.
+DSH Context Studio is a context-management plugin for DSH (DeepSeek Harness) Desktop with two core capabilities: Prompt Inject and Cognitive State Transfer (CST).
 
-Manage a named template library, set a global default, override per workspace, and choose Follow default, No injection, or a specific template directly for each Agent mode. Dropdown choices save automatically, Agent modes sync from the host's registrations, and a preview and diagnostics panel helps you verify the expected result.
+Prompt Inject provides a named template library, a global default, per-workspace overrides, and a direct choice of Follow default, No injection, or a specific template for each Agent mode. Dropdown choices save automatically, Agent modes sync from the host's registrations, and a preview and diagnostics panel helps you verify the expected result.
 
 This is an independently maintained adaptation of [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject), retaining the original author's copyright and MIT license. **It is not an official upstream release.** See the [upstream and adaptation record](docs/UPSTREAM.md) for provenance, attribution, and local changes.
+
+## New in 0.2.0: CST Session State Transfer
+
+CST is an additional feature inside the same plugin; Prompt Inject behavior is unchanged. Prompt Inject sets current thinking conditions, while CST deterministically extracts a native message template from a source Session's effective surface and restores it once when a new Session is initialized.
+
+- **One settings entry**: Settings contains a single **DSH Context Studio** entry with "Prompt Inject" and "CST" tabs. The product entry uses an original single-star icon; the CST tab and Session extraction action use an original double-star icon.
+- **"Extract CST" context-menu action** next to "Copy Session ID": one click extracts and saves into the CST template library using the source Session name, auto-numbering duplicates; the source Session is never modified.
+- **Deterministic extraction**: pure code preserves `user`, `assistant` text/reasoning and native `compact-checkpoint` messages in order; strips tool calls/results, system/developer messages, runtime context, execution/approval/scheduling state and provider replay metadata; no model calls and no third-party context manager.
+- **CST settings tab**: template management (preview, rename, delete, import/export), a default template (no restore by default), and Agent Preset binding. CST has no workspace overrides.
+- **One-shot native restore**: the target Session first assembles its own system prompt, Prompt Inject, tools and runtime context, then restores the native messages once; no per-turn re-injection. See the [engineering report](0.2.0-Coding-Report.md).
 
 ## Core features
 
 - **Named template library** — Add, edit, delete, and preview templates. Template names are unique and become immutable reference keys once created.
 - **Global default** — Choose a global default template or No injection; creating a template does not select it automatically.
-- **Workspace overrides** — Each workspace can inherit the global choice, skip injection, or use a specific template, kept in a collapsed advanced area.
+- **Workspace overrides (Prompt Inject)** — Each workspace can inherit the global choice, skip injection, or use a specific template, kept in a collapsed advanced area.
 - **Per-Agent mode assignment** — Assign Follow default, No injection, or a named template to each Agent mode; modes come from the host's current registrations, with the inheritance visible in the dropdown.
 - **Automatic saves and conflict protection** — Mode dropdowns save immediately with saving, saved, and error feedback. On a save conflict, your draft is retained so you can refresh, review, and retry.
 - **Dynamic preset discovery** — The Agent mode list syncs when settings open, on reconnect, on refresh, and on host preset-settings notifications. Temporarily unavailable modes are not offered as choices, while their saved mappings are retained.
@@ -59,14 +69,14 @@ Real interface screenshot from the historical Web settings page of the DSH Deskt
 
 ## Download and install
 
-Current version **0.1.9**, for **Windows x64** DSH Desktop, targeting **DSH Desktop 0.3.0-rc.4** (upstream tag `dsh-v0.3.0-rc.4`; public npm host package `@deepseek-ai/dsh@0.3.0-rc.4`; see [compatibility](docs/COMPATIBILITY.md) for the full host package identity). `engines.dsh` declares exact version `0.3.0-rc.4` only and requires Node.js `^24.22.3 || >=26.13.1`. Older 0.2.x host declarations were removed; their historical records remain in the compatibility document but were not retested this round. Other platforms are untested.
+Current version **0.2.0**, for **Windows x64** DSH Desktop, targeting **DSH Desktop 0.3.0-rc.4** (upstream tag `dsh-v0.3.0-rc.4`; public npm host package `@deepseek-ai/dsh@0.3.0-rc.4`; see [compatibility](docs/COMPATIBILITY.md) for the full host package identity). `engines.dsh` declares exact version `0.3.0-rc.4` only and requires Node.js `^24.22.3 || >=26.13.1`. Older 0.2.x host declarations were removed; their historical records remain in the compatibility document but were not retested this round. Other platforms are untested.
 
-Download from the [v0.1.9 release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9):
+Download from the [v0.2.0 release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.2.0):
 
 | Download | Purpose |
 | --- | --- |
-| [dsh-prompt-inject-0.1.9.tgz](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.1.9/dsh-prompt-inject-0.1.9.tgz) | Plugin package |
-| [dsh-prompt-inject-0.1.9.tgz.sha256](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.1.9/dsh-prompt-inject-0.1.9.tgz.sha256) | Package checksum |
+| [dsh-prompt-inject-0.2.0.tgz](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.2.0/dsh-prompt-inject-0.2.0.tgz) | Plugin package |
+| [dsh-prompt-inject-0.2.0.tgz.sha256](https://github.com/379385796-sys/dsh-prompt-inject/releases/download/v0.2.0/dsh-prompt-inject-0.2.0.tgz.sha256) | Package checksum |
 
 1. Compute the package's SHA-256 in PowerShell and compare it with the value in the `.sha256` file:
 
@@ -80,15 +90,15 @@ Download from the [v0.1.9 release](https://github.com/379385796-sys/dsh-prompt-i
    dsh plugin --profile <your-profile> add <absolute-tgz-path>
    ```
 
-3. Restart DSH and confirm package `dsh-prompt-inject`, configuration entry ID `prompt-inject`, and version `0.1.9`.
+3. Restart DSH and confirm package `dsh-prompt-inject`, configuration entry ID `prompt-inject`, and version `0.2.0`.
 
 Download only from this repository's release page and verify the checksum. Do not treat the Source code ZIP as an installable package, and do not edit host dependencies to bypass compatibility checks. Back up your templates before upgrading. Template management uses host interfaces provided by DSH Desktop 0.3.0-rc.4 and does not require other DSH plugins.
 
-**Version note (v0.1.9 publication correction):** After v0.1.9 was first published on 2026-12-20, v0.1.10 and v0.1.11 followed as documentation-only errata, but both still misstated the host package identity and were withdrawn. The v0.1.9 release and package currently published are rebuilt and replaced assets with corrected documentation and are the only official release; all three publications ran byte-identical runtime code (`lib/`), with no change to code, dependencies, compatibility ranges, settings, or injection behavior. Users with 0.1.10 or 0.1.11 installed are unaffected at runtime and may continue using them; to align the version and documentation, back up templates first, then uninstall and install the corrected v0.1.9. See [CHANGELOG](CHANGELOG.md), [RELEASE_NOTES](RELEASE_NOTES.md), and the [upstream and adaptation record](docs/UPSTREAM.md) for the full record.
+**Version note (v0.2.0):** The display name changes to **DSH Context Studio** while the package name, plugin ID, configuration namespace, and existing templates stay compatible. The new CST feature turns the source Session's current effective native User, Assistant Text/Reasoning, and compaction-checkpoint messages into a template and restores them once in an eligible new Session; tool calls, tool results, runtime context, and execution state do not travel with the template. This release verifies deterministic extraction and native restore, not thought continuity or cognitive-state transfer. The limits identified by the theory research still apply: a large body of original text is not the same as an evolved methodology. See [CHANGELOG](CHANGELOG.md) and the [v0.2.0 release notes](RELEASE_NOTES.md) for the complete change.
 
 ## Quick start
 
-1. Open **Settings → System Prompt Injection**.
+1. Open **Settings → DSH Context Studio** and use the **Prompt Inject** tab for prompt templates; configure CST templates and restore rules in the **CST** tab.
 2. Under **Templates**, click **Add template**, enter a template name and prompt text, then click **Save**. For example, create "Concise answers" with the text "Start with the conclusion, then give the necessary supporting details."
 3. Under **Default template**, select the template you created, or choose **No injection**.
 4. Under **Agent modes and prompts**, choose Follow default, a named template, or **No injection** for each Agent mode; dropdown choices save automatically. For workspace exceptions, use **Per-workspace overrides** in the advanced area at the bottom of the page.
@@ -118,7 +128,7 @@ Download only from this repository's release page and verify the checksum. Do no
 
 ## Documentation
 
-- **Usage and technical docs** — [Compatibility and validation record](docs/COMPATIBILITY.md) · [Upstream provenance and local adaptation](docs/UPSTREAM.md) · [Per-Agent template selection and migration](docs/PRESET-EXCLUSION.md) · [Changelog](CHANGELOG.md) · [v0.1.9 release notes](RELEASE_NOTES.md)
+- **Usage and technical docs** — [Compatibility and validation record](docs/COMPATIBILITY.md) · [Upstream provenance and local adaptation](docs/UPSTREAM.md) · [Per-Agent template selection and migration](docs/PRESET-EXCLUSION.md) · [Changelog](CHANGELOG.md) · [v0.2.0 release notes](RELEASE_NOTES.md)
 - **Development** — The repository ships `lib/` JavaScript directly; no UI build is needed. After changing `lib/selection.js`, run `node scripts/sync-client-resolver.mjs` to sync the browser copy, then run `npm run check` to check syntax and run the existing synthetic regressions (which do not access your personal Profile). Development requires Node.js `^24.22.3 || >=26.13.1`; exact peer declarations are in [package.json](package.json).
 - **Issues** — [Open an issue](https://github.com/379385796-sys/dsh-prompt-inject/issues)
 
