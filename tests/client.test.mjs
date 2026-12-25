@@ -20,13 +20,7 @@ function client() {
   vm.runInNewContext(fs.readFileSync(new URL('../lib/client.js',import.meta.url),'utf8'),{
     window:{__ModuleLoader__:{load:entry=>{plugin=entry.factory(name=>{assert.equal(name,'react');return React})}}},
   })
-  function expand(node) {
-    if (Array.isArray(node)) return node.map(expand)
-    if (!node || typeof node !== 'object') return node
-    if (typeof node.type === 'function') return expand(node.type(node.props))
-    return {...node, children: (node.children || []).map(expand)}
-  }
-  return {plugin, render(node) {cursor=0; return expand(node)}}
+  return {plugin, render(node) {cursor=0; while(typeof node.type==='function') node=node.type(node.props); return node}}
 }
 
 function config() {
@@ -62,18 +56,16 @@ function page(language='zh') {
   const refresh={error:null,load:async()=>{}}
   const roster={rows:[{id:'roleplay',name:'Roleplay'},{id:'character-forge',name:'Character Forge'},{id:'ordinary-synthetic',name:'Ordinary'}],fail:false}
   const ctx={
-    remote:{agentPresets:{list:async()=>{if(roster.gate)await roster.gate;return roster.fail?{ok:false,error:{message:'SYNTHETIC_FAILURE'}}:{ok:true,value:{presets:roster.rows}}}},$mount:async()=>{}},
+    remote:{agentPresets:{list:async()=>{if(roster.gate)await roster.gate;return roster.fail?{ok:false,error:{message:'SYNTHETIC_FAILURE'}}:{ok:true,value:{presets:roster.rows}}}}},
     effect:fn=>fn(),on:(event,fn)=>{events[event]=fn},
-    locale:{register:(_ns,bundles)=>{for(const lang of Object.keys(bundles))dict[lang]={...(dict[lang]||{}),...bundles[lang]};return ()=>{}},bind:ns=>key=>ns==='settings.agentPreset'?({zh:{presetStandardName:'标准模式',presetPtcName:'PTC 模式',presetMinimalName:'极简模式',presetCordisName:'创造模式'},en:{presetStandardName:'Standard mode',presetPtcName:'PTC mode',presetMinimalName:'Minimal mode',presetCordisName:'Creator mode'}}[locale][key]||key):dict[locale][key]},
+    locale:{register:(_ns,bundles)=>{Object.assign(dict,bundles);return ()=>{}},bind:ns=>key=>ns==='settings.agentPreset'?({zh:{presetStandardName:'标准模式',presetPtcName:'PTC 模式',presetMinimalName:'极简模式',presetCordisName:'创造模式'},en:{presetStandardName:'Standard mode',presetPtcName:'PTC mode',presetMinimalName:'Minimal mode',presetCordisName:'Creator mode'}}[locale][key]||key):dict[locale][key]},
     configForms:{get:entry=>{assert.equal(entry,'prompt-inject');return ctl},describe:()=>({load:()=>refresh.load(),getSnapshot:()=>({status:'ready',error:refresh.error})})},
-    slots:{inject:(slot,fn)=>{const previous=activeSlot;activeSlot=slot;try{return fn()}finally{activeSlot=previous}},register:(options,component)=>{registrations.push({slot:activeSlot,options,component});return ()=>{}}},
+    slots:{inject:(slot,fn)=>{assert.equal(slot,'settings.section');return fn()},register:(options,component)=>{registrations.push({options,component});return ()=>{}}},
   }
-  let activeSlot=null
   runtime.plugin.apply(ctx)
   const tree=()=>{
-    const entry=registrations.find(r=>r.slot==='settings.section')
-    const root=runtime.render({type:entry.component,props:{t:key=>dict[locale][key],useWorkspaces:select=>select({items:workspaces})}})
-    return nodes(root,n=>n.type==='section'&&n.props.id==='cs-panel-prompt')[0]||root
+    const entry=registrations[0]
+    return runtime.render({type:entry.component,props:{t:key=>dict[locale][key],useWorkspaces:select=>select({items:workspaces})}})
   }
   return {ctl,events,registrations,dict,tree,refresh,roster,locale:l=>{locale=l},workspaces:ws=>{workspaces=ws},
     button:label=>{const node=nodes(tree(),n=>n.type==='button'&&textOf(n)===label)[0];assert.ok(node,`button ${label}`);return node},
@@ -84,14 +76,9 @@ function page(language='zh') {
 
 test('single direct section, native order, complete page and bilingual copy',()=>{
   const p=page()
-  const sections=p.registrations.filter(r=>r.slot==='settings.section')
-  const icons=p.registrations.filter(r=>r.slot==='settings.section.icon')
-  assert.equal(sections.length,1)
-  assert.equal(sections[0].options.id,'prompt-inject')
-  assert.equal(sections[0].options.order,21)
-  assert.equal(sections[0].options.label,'DSH Context Studio')
-  assert.equal(icons.length,1)
-  assert.equal(icons[0].options.key,'prompt-inject')
+  assert.equal(p.registrations.length,1)
+  assert.equal(p.registrations[0].options.order,21)
+  assert.equal(p.registrations[0].options.label(),'系统提示词注入')
   const tree=p.tree()
   assert.equal(nodes(tree,n=>'aria-expanded' in n.props).length,0)
   assert.deepEqual(nodes(tree,n=>n.type==='h3').map(textOf),['模板管理','默认模板','Agent 模式与提示词'])
@@ -101,7 +88,7 @@ test('single direct section, native order, complete page and bilingual copy',()=
   assert.ok(textOf(tree).includes('Complete Persona'))
   assert.ok(textOf(tree).includes('下一'))
   assert.deepEqual(Object.keys(p.dict.zh).sort(),Object.keys(p.dict.en).sort())
-  p.locale('en');assert.equal(sections[0].options.label,'DSH Context Studio')
+  p.locale('en');assert.equal(p.registrations[0].options.label(),'System Prompt Injection')
   assert.ok(textOf(p.tree()).includes('not the current chat'))
   for(const lang of ['zh','en']) assert.equal(JSON.parse(fs.readFileSync(new URL(`../locale/${lang}.json`,import.meta.url))).meta.title,p.dict[lang].title)
 })

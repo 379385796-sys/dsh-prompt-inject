@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH Context Studio",
-    "description": "管理提示词模板，并从成熟会话中提取、恢复和持续保存 CST 状态。"
+    "title": "系统提示词注入",
+    "description": "管理系统提示词模板，选择全局默认或工作区覆盖，并预览当前配置预计注入的文本。"
   }
 }

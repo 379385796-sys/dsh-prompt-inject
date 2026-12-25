@@ -1,7 +1,7 @@
 {
   "name": "dsh-prompt-inject",
-  "version": "0.2.0",
-  "description": "DSH Context Studio: Prompt Inject templates plus CST deterministic native message state transfer with one-shot Session restoration.",
+  "version": "0.1.9",
+  "description": "System-prompt templates for DeepSeek Harness: default and workspace selection plus per-Agent Preset default, no-injection, or explicit template choices.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -47,13 +47,11 @@
     "template",
     "system-prompt",
     "prompt-injection",
-    "dsh-plugin",
-    "cst",
-    "session-state-transfer"
+    "dsh-plugin"
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "^0.3.0-rc.4"
+    "dsh": "0.3.0-rc.4"
   },
   "license": "MIT",
   "author": "H1a3x",
@@ -69,17 +67,12 @@
     "@deepseek-ai/cordis": "^4.2.1",
     "@deepseek-ai/schemastery": "^3.20.1",
     "react": "^19.3.1",
-    "@deepseek-ai/dsh-settings": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-system-prompt": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-llm": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-session": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-agent": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-typert-protocol": "^0.3.0-rc.4"
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.4"
   },
   "scripts": {
-    "build": "node scripts/sync-client-resolver.mjs --check && node --check lib/selection.js && node --check lib/cst.js && node --check lib/cst-host.js && node --check lib/index.js && node --check lib/client.js",
+    "build": "node scripts/sync-client-resolver.mjs --check && node --check lib/selection.js && node --check lib/index.js && node --check lib/client.js",
     "check": "npm run build && npm test",
     "test": "node --test tests/*.test.mjs",
     "pack:release": "node scripts/pack-release.mjs"

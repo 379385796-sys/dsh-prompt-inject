@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH Context Studio",
-    "description": "Manage prompt templates and extract, restore, and preserve CST state from mature sessions."
+    "title": "System Prompt Injection",
+    "description": "Manage system prompt templates, choose a global default or workspace override, and preview the expected injection from saved settings."
   }
 }
