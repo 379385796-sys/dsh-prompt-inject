@@ -1,37 +1,35 @@
-# dsh-prompt-inject 0.1.9
+# dsh-prompt-inject 1.1.10
 
-**Current official release — corrected documentation (2026-12-20).** This is the only official release of the 0.1.9 compatibility work: Windows x64 DSH Desktop 0.3.0-rc.4 support, with accurate host-package documentation.
+**Current official release — host compatibility & native adaptation for DSH 0.4.0-rc.1 (2026-12-28).** This release targets Windows x64 DSH Desktop 0.4.0-rc.1 only.
 
-**当前唯一正式版（发行更正，2026-12-20）。** 本版是 0.1.9 兼容适配的唯一正式发布：支持 Windows x64 DSH Desktop 0.3.0-rc.4，并更正宿主包身份文档。
+**当前正式版（2026-12-28）。** 本版仅适配 Windows x64 DSH Desktop 0.4.0-rc.1，定位为宿主兼容性与原生适配更新。
 
 ## Host identity / 宿主身份
 
-- **Windows x64 DSH Desktop 0.3.0-rc.4**; upstream release tag `dsh-v0.3.0-rc.4` (commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`, published 2026-12-17T11:51:53Z).
-- Public npm host package: `@deepseek-ai/dsh@0.3.0-rc.4` (npm `latest`/`next`).
-- Installed desktop runtime package: `@deepseek-ai/dsh-desktop-runtime@0.3.0-rc.4` (not separately published on npm).
-- `@deepseek-ai/dsh-desktop` is only the private workspace app name in the official repository (`apps/desktop/package.json`); it is not an npm or installed package.
+- **Windows x64 DSH Desktop 0.4.0-rc.1**; `engines.dsh` is the exact `0.4.0-rc.1`.
+- Public npm host package: `@deepseek-ai/dsh@0.4.0-rc.1`. The installed desktop `app.asar` host reports `0.4.0-rc.1`.
+- `engines.node`: `^24.22.3 || >=26.13.1` (unchanged). Peers follow the 0.4.0-rc.1 manifests: `@deepseek-ai/dsh-settings`, `@deepseek-ai/dsh-system-prompt`, `@deepseek-ai/dsh-client-ui-settings` at `0.4.0-rc.1`; `@deepseek-ai/cordis` `~4.3.0`; `@deepseek-ai/schemastery` `~3.21.0`; `react` `^19.3.1`.
+- Declarations for 0.3.0-rc.4 and earlier hosts were removed; 0.1.9 remains the last release for the rc.4 host.
 
-## Publication correction / 发布更正记录
+## What changed in 1.1.10 (relative to 0.1.9)
 
-v0.1.9 was first published on 2026-12-20. v0.1.10 and v0.1.11 followed as documentation-only errata, but both still contained an inaccurate host-package identity (treating `@deepseek-ai/dsh-desktop` as an npm/installed package), so both are withdrawn. All three publications ran byte-identical runtime code (`lib/`); the errata contained no code, dependency, compatibility-range, settings or injection change. This corrected v0.1.9 restores the approved version number with accurate documentation and is the only official release; the erroneous-document tags, Releases and tgz files are not retained as versions. Users with 0.1.10 or 0.1.11 installed are unaffected at runtime and may continue using them; to align the version and documentation, back up templates, uninstall, and install v0.1.9.
-
-v0.1.9 于 2026-12-20 首次发布；0.1.10、0.1.11 随后作为仅改文档的勘误发布，但两次文档仍包含不准确的宿主包名，均已撤回。三次发布的运行时代码完全一致（`lib/` 字节一致），没有代码、依赖、兼容范围、设置或注入行为变更。本次以正确文档恢复唯一正式版本号 v0.1.9；错误文档版本的 Tag、Release 与 tgz 不再保留。已安装 0.1.10/0.1.11 的用户运行不受影响，可继续使用；如需统一版本与文档，可备份模板后卸载并重装 v0.1.9。
-
-## What changed in 0.1.9 (relative to 0.1.8)
-
-- `engines.dsh` is now exact `0.3.0-rc.4`; the old OR-list of 0.2.0-rc.2 … 0.2.2-rc.5 was removed because the rc.4 host rejects and rolls back a plugin whose `engines.dsh` does not satisfy the running version. `engines.node` follows the host (`^24.22.3 || >=26.13.1`). No future host is declared.
-- Peer ranges aligned to the rc.4 runtime manifests: the three `@deepseek-ai/dsh-*` peers `0.3.0-rc.4`, `@deepseek-ai/cordis` `^4.2.1`, `@deepseek-ai/schemastery` `^3.20.1`, `react` `^19.3.1`.
-- Minimal code change: removed the legacy `sessionProjections.stateOf` fallback; the host provider now resolves directly via `ctx.get('agentPresets')?.presetForSession(session)`. A missing service, a non-string/empty result or a thrown call still fails closed with the "current Agent Preset unavailable" error. Injection order, the single section, template/workspace selection and revision fences are unchanged. No new user-facing features.
-- Documentation: README/README.en, COMPATIBILITY, CHANGELOG and UPSTREAM state the accurate host identity and the publication correction.
+- Host prompt variable: reads the Session from the 0.4.0 `AssembleContext` field `context.session` instead of the legacy `context.agent.session`; workspace cwd comes from `context.session.header.cwd`.
+- Client: service dependency changed from `remote.agentPresets` to the 0.4.0 associated-service key `remote:agentPresets`; the `remote.agentPresets.list()` call, Slot, ConfigForms, locale and settings namespaces are unchanged.
+- Agent-preset resolution is unchanged: `ctx.get('agentPresets')?.presetForSession(session)` with the same fail-closed error when the service or current preset is unavailable.
+- Unchanged: template/workspace/preset selection precedence, the single `user:prompt-inject` section at order 50, volatile settings, revision fences, drafts, migration and UI. No new features, no refactoring.
 
 ## Verification
 
-- Node v24.22.3: `node --check` on all three entry files, generated browser-resolver sync check, and `node --test tests/*.test.mjs`: **24/24 pass**.
-- The corrected 0.1.9 tgz was installed with `dsh plugin --profile web add` into a fresh isolated `DSH_HOME`; list/version were checked and the isolated web profile booted and served the authenticated Web shell and the plugin client bundle. See the correction report for captured evidence and hashes.
-- NOT TESTED: browser GUI interaction, live model request capture, other platforms, third-party UI styles, and any 0.2.x host.
+- Node v24.22.3: `node --check` on `lib/index.js`, `lib/client.js`, `lib/selection.js`; `node scripts/sync-client-resolver.mjs --check`; `node --test --test-isolation=none tests/behavior.test.mjs tests/client.test.mjs` → **24/24 pass** (host fixtures migrated to the native `{ session }` context; client test asserts `remote:agentPresets`).
+- Real `SystemPrompt` assembly with the installed 0.4.0-rc.1 host packages (Electron-as-Node) → **9/9 checks pass**, including a `{ session }`-only context resolving the active template, `agentPresets.presetForSession(session)` driving preset-scoped selection, section order 50, rendered prompt text, and fail-closed behavior.
+- Host 0.4.0-rc.1 source/API check for every used surface: `SystemPrompt.variable/section`, `AssembleContext { session?, scope?, signal? }`, `agentPresets.presetForSession`, `Settings.configure({ auto: false }, ctx.fiber)`, `configForms.get/describe`, `remote.$on('settings/document-updated')`, `connection/reset`, `slots.inject/register('settings.section')`, `locale.register/bind`, `remote:<namespace>` service keys, client module loader format.
+- The 1.1.10 tgz was installed with `dsh plugin --profile web add` into a fresh isolated `DSH_HOME` (pnpm v11.28.5; exit 0; `dsh-prompt-inject@1.1.10` present in profile dependencies and `dsh-prompt-inject` in `dsh.profile.bundles`).
+- The isolated Web host booted, served the authenticated shell (HTTP 200), and its client bundle list contained `dsh-prompt-inject/client.js`.
+- Coexistence acceptance (live model): in a fresh isolated DSH 0.4.0-rc.1 Web host with `dsh-prompt-inject@1.1.10` and `@local/dsh-sekai-simulator@1.1.1` enabled together, one real `roleplay-lab` turn completed. The configured template resolved into the `user:prompt-inject` section at order 50 of the system prompt, the model reply echoed the probe marker, and SEKAI's outbound rule-integrity check passed.
+- NOT TESTED this round: Desktop GUI interaction, other platforms, third-party UI styles.
 
 ## Install
 
-Download `dsh-prompt-inject-0.1.9.tgz` and its `.sha256` from the v0.1.9 Release, verify the checksum, then install through the official plugin interface: `dsh plugin --profile <profile> add <absolute-tgz-path>`. Restart and verify package `dsh-prompt-inject`, entry ID `prompt-inject`, version `0.1.9`.
+Download `dsh-prompt-inject-1.1.10.tgz` and its `.sha256` from the v1.1.10 Release, verify the checksum, then install through the official plugin interface: `dsh plugin --profile <profile> add <absolute-tgz-path>`. Restart and verify package `dsh-prompt-inject`, entry ID `prompt-inject`, version `1.1.10`.
 
 Template changes do not retract history, summaries or accepted requests. Complete Persona remains authoritative. Missing explicit references fail closed.

@@ -76,6 +76,9 @@ function page(language='zh') {
 
 test('single direct section, native order, complete page and bilingual copy',()=>{
   const p=page()
+  const injected=client().plugin.inject
+  assert.ok(injected.includes('remote:agentPresets'))
+  assert.ok(!injected.includes('remote.agentPresets'))
   assert.equal(p.registrations.length,1)
   assert.equal(p.registrations[0].options.order,21)
   assert.equal(p.registrations[0].options.label(),'系统提示词注入')

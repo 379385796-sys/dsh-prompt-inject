@@ -4,13 +4,13 @@
 
 **Current Maintainer:** [379385796-sys](https://github.com/379385796-sys)
 
-[简体中文](README.md) · [Download v0.1.9](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9) · [Compatibility](docs/COMPATIBILITY.md)
+[简体中文](README.md) · [Download v1.1.10](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v1.1.10) · [Compatibility](docs/COMPATIBILITY.md)
 
 Manage named System Prompt templates, a default, workspace overrides and direct per-Agent mode choices. Dynamic preset discovery and automatic saves keep assignments clear.
 
 A maintained adaptation of [H1a3x/dsh-prompt-inject](https://github.com/H1a3x/dsh-prompt-inject), retaining the original copyright and MIT license. **This is not an official upstream release.** See [upstream and changes](docs/UPSTREAM.md).
 
-**Current version 0.1.9 (release correction):** This is the only official release. The 0.1.9, 0.1.10 and 0.1.11 publications all ran identical runtime code (`lib/` is byte-identical); 0.1.10 and 0.1.11 were documentation-only errata whose docs still contained an incorrect host package name, and both are withdrawn. The corrected v0.1.9 uses the accurate identity: **Windows x64 DSH Desktop 0.3.0-rc.4**; upstream tag `dsh-v0.3.0-rc.4`; public npm host package `@deepseek-ai/dsh@0.3.0-rc.4`; installed desktop runtime package `@deepseek-ai/dsh-desktop-runtime@0.3.0-rc.4` (not separately published on npm); `@deepseek-ai/dsh-desktop` is only the private workspace app name in the official repository (`apps/desktop/package.json`), not an npm or installed package. The 0.1.9 DSH rc.4 compatibility work is recorded in the [changelog](CHANGELOG.md). Users with 0.1.10 or 0.1.11 installed are unaffected at runtime and may continue using them; to align the version and documentation, back up templates, uninstall, and install v0.1.9.
+**Current version 1.1.10 (host compatibility and native adaptation):** This release targets only Windows x64 **DSH Desktop 0.4.0-rc.1**, with `engines.dsh` exact `0.4.0-rc.1`. Relative to 0.1.9 it makes only the minimal host-adaptation changes required by DSH 0.4.0-rc.1: the host prompt variable now reads the `context.session` supplied by 0.4.0, and the client uses the 0.4.0 associated-service key `remote:agentPresets` instead of `remote.agentPresets`. Templates, workspace overrides, per-Agent-mode selection, preview diagnostics, configuration format and UI are unchanged. Notes and validation history for 0.1.9 and earlier remain in the [changelog](CHANGELOG.md) and [compatibility record](docs/COMPATIBILITY.md).
 
 ## Template selection
 
@@ -34,9 +34,9 @@ These names illustrate selection rules; they are not built-in templates. A host 
 
 ## Installation
 
-Current version: **0.1.9**. Requires Node `^24.22.3 || >=26.13.1` and declares DSH exact `0.3.0-rc.4`. The current target is Windows x64 DSH Desktop **0.3.0-rc.4** (upstream tag `dsh-v0.3.0-rc.4`; public npm host package `@deepseek-ai/dsh@0.3.0-rc.4`; installed desktop runtime package `@deepseek-ai/dsh-desktop-runtime@0.3.0-rc.4`, not separately published on npm; `@deepseek-ai/dsh-desktop` is only the private workspace app name). Declarations for older 0.2.x hosts were removed; their historical validation records remain in this repository but were not retested in this round. Other platforms are untested.
+Current version: **1.1.10**. Requires Node `^24.22.3 || >=26.13.1` and declares DSH exact `0.4.0-rc.1`. The current target is Windows x64 DSH Desktop **0.4.0-rc.1** (public npm host package `@deepseek-ai/dsh@0.4.0-rc.1`; the local `app.asar` host reports the same `0.4.0-rc.1` version). Declarations for 0.3.0-rc.4 and older hosts were removed; their historical validation records remain in this repository but were not retested in this round. Other platforms are untested.
 
-1. Download `dsh-prompt-inject-0.1.9.tgz` and its `.sha256` from the [v0.1.9 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v0.1.9).
+1. Download `dsh-prompt-inject-1.1.10.tgz` and its `.sha256` from the [v1.1.10 Release](https://github.com/379385796-sys/dsh-prompt-inject/releases/tag/v1.1.10).
 2. Compare the checksum using `Get-FileHash -Algorithm SHA256 -LiteralPath '<absolute-tgz-path>'`.
 3. Install the local tgz through DSH's plugin manager or a configured CLI:
 
@@ -44,7 +44,7 @@ Current version: **0.1.9**. Requires Node `^24.22.3 || >=26.13.1` and declares D
    dsh plugin --profile <profile> add <absolute-tgz-path>
    ```
 
-4. Restart and verify package `dsh-prompt-inject`, configuration entry ID `prompt-inject`, and version `0.1.9`.
+4. Restart and verify package `dsh-prompt-inject`, configuration entry ID `prompt-inject`, and version `1.1.10`.
 
 Template management requires host settings, systemPrompt, client configuration forms, Cordis, Schemastery, and React interfaces. Exact peer ranges are in [package.json](package.json). The other three DSH plugins are not required. Do not edit host dependencies to bypass compatibility checks.
 
@@ -80,7 +80,7 @@ npm run check
 
 This checks syntax and existing synthetic regressions without accessing your personal Profile. See [historical host validation](docs/COMPATIBILITY.md) and [changelog](CHANGELOG.md).
 
-Historical Windows DSH Desktop 0.2.2-rc.1 Web settings renderer screenshots with isolated synthetic templates; they were not re-captured for 0.3.0-rc.4. The preview shows expected selection, not proof of a transmitted request.
+Historical Windows DSH Desktop 0.2.2-rc.1 Web settings renderer screenshots with isolated synthetic templates; they were not re-captured for 0.4.0-rc.1. The preview shows expected selection, not proof of a transmitted request.
 
 ![Native settings and Preset diagnostics](assets/preview-en.png)
 
@@ -109,4 +109,4 @@ Legacy enabled exclusions migrate to No injection; a disabled legacy switch igno
 
 The current mode is resolved directly through the host's public `agentPresets.presetForSession` service, not through the immutable creation header, and the old session-projection fallback has been removed. If that service is missing, does not return a current ID, or the call fails, assembly stops and throws; all-default configurations retain prior selection behavior. Host Complete Persona still owns the sole final prompt. RP rules, cards, world books and memory belong to RP plugins. History, summaries and accepted requests are not retracted.
 
-See [compatibility](docs/COMPATIBILITY.md) for this round's Windows x64 / DSH Desktop 0.3.0-rc.4 validation scope (source API check, 24 tests, isolated profile install and load check; browser interaction and live request capture not tested).
+See [compatibility](docs/COMPATIBILITY.md) for this round's Windows x64 / DSH Desktop 0.4.0-rc.1 validation scope (host source API check, 24 automated tests, isolated profile install and load check, real Web host start and client bundle registration). In addition, one live-model coexistence run in an isolated DSH 0.4.0-rc.1 Web host with SEKAI Simulator 1.1.1 enabled confirmed that the configured `user:prompt-inject` section reached the system prompt at order 50, the model reply echoed the probe marker, and SEKAI's outbound rule check accepted the request. Desktop GUI and other platforms were not tested.
