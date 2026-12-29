@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 28" width="960" height="28" role="img" aria-label="分隔装饰">
+  <title>分隔装饰</title>
+  <desc>双线排版分隔</desc>
+  <defs><clipPath id="frame"><rect x="0" y="0" width="960" height="28" rx="16"/></clipPath></defs>
+['<rect x="0" y="0" width="960" height="28" rx="0" fill="none" stroke="none" stroke-width="1"/>', '<line x1="10" y1="9" x2="460" y2="9" stroke="#35414D" stroke-width="1.2" stroke-linecap="round" opacity="1"/>', '<line x1="10" y1="19" x2="460" y2="19" stroke="#35414D" stroke-width="1" stroke-linecap="round" opacity="1"/>', '<line x1="500" y1="9" x2="950" y2="9" stroke="#35414D" stroke-width="1.2" stroke-linecap="round" opacity="1"/>', '<line x1="500" y1="19" x2="950" y2="19" stroke="#35414D" stroke-width="1" stroke-linecap="round" opacity="1"/>', '<text x="480" y="19" font-family="\'Cascadia Mono\',\'Consolas\',\'SFMono-Regular\',Menlo,monospace" font-size="15" font-weight="800" fill="#FF8E63" text-anchor="middle">{ }</text>']
+</svg>

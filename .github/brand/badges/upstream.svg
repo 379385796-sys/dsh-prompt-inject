@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 26" width="114" height="26" role="img" aria-label="author H1a3x">
+  <title>author H1a3x</title>
+  <rect x="0.5" y="0.5" width="113" height="25" rx="6" fill="#1C232B"/>
+  <path d="M50 1 H107 a6 6 0 0 1 6 6 v12 a6 6 0 0 1 -6 6 H50 Z" fill="#1A6E78"/>
+  <text x="25" y="17.2" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="10.5" font-weight="600" fill="#D6DEE7" text-anchor="middle">author</text>
+  <text x="82" y="17.2" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">H1a3x</text>
+</svg>
